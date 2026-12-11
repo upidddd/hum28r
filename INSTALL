@@ -1,0 +1,40 @@
+needs
+
+    stable Rust (cargo), make
+    PAM, the library and its headers
+        devuan, debian    libpam0g-dev
+        void              pam-devel
+        alpine            linux-pam-dev
+    startx (xinit), for X11 sessions
+
+
+build and install
+
+    make                 as yourself
+    sudo make install
+
+Installs hum28r-tty, hum28r, hum28r-login and hum28r-session into
+/usr/local/bin. Set PREFIX to change that. make test runs the tests.
+
+
+put it on a terminal
+
+    sudo make service TTY=tty2
+
+Works with runit, OpenRC, sysvinit and dinit: adds a service for the
+terminal and turns off the getty that was on it. With s6 it prints a
+run script for you to add.
+
+
+take it off
+
+    sudo make unservice TTY=tty2
+    sudo make uninstall
+
+
+good to know
+
+    no utmp or wtmp records
+    an expired password has to be changed with login(1)
+    a user's session list is read before the password is checked
+    PAM uses /etc/pam.d/hum28r if it exists, else the login rules
