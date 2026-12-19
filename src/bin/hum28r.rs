@@ -45,6 +45,11 @@ impl Field {
     }
 }
 
+/// Characters in UTF-8 bytes: the bytes that are not continuation bytes.
+fn chars(b: &[u8]) -> usize {
+    b.iter().filter(|&&c| c & 0xC0 != 0x80).count()
+}
+
 struct Screen {
     field: Field,
     user: String,
@@ -78,13 +83,13 @@ impl Screen {
         let session = self.sessions.get(self.current).map_or("-", |s| s.name.as_str());
         let mut s = String::from("\x1b[H\x1b[2J");
         s += &format!("\x1b[{top};{left}H   login  {}", self.user);
-        s += &format!("\x1b[{};{left}Hpassword  {}", top + 1, "*".repeat(self.pass.len().min(32)));
+        s += &format!("\x1b[{};{left}Hpassword  {}", top + 1, "*".repeat(chars(&self.pass).min(32)));
         s += &format!("\x1b[{};{left}H session  < {session} >", top + 2);
         self.message_at = (top + 4, left + 10);
         // the cursor goes where typing goes
         let typed = match self.field {
             Field::Login => self.user.chars().count(),
-            Field::Password => self.pass.len().min(32),
+            Field::Password => chars(&self.pass).min(32),
             Field::Session => 0,
         };
         s += &format!("\x1b[{};{}H", top + self.field.row(), left + 10 + typed as u16);
@@ -113,10 +118,15 @@ impl Screen {
                     self.user.pop();
                 }
                 Field::Password => {
-                    if let Some(b) = self.pass.last_mut() {
+                    // one character: its continuation bytes and the byte before them
+                    while let Some(b) = self.pass.last_mut() {
+                        let lead = *b & 0xC0 != 0x80;
                         *b = 0;
+                        self.pass.pop();
+                        if lead {
+                            break;
+                        }
                     }
-                    self.pass.pop();
                 }
                 Field::Session => {}
             },
