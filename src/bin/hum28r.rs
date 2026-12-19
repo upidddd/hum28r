@@ -78,19 +78,24 @@ impl Screen {
         let session = self.sessions.get(self.current).map_or("-", |s| s.name.as_str());
         let mut s = String::from("\x1b[H\x1b[2J");
         s += &format!("\x1b[{top};{left}H   login  {}", self.user);
-        s += &format!("\x1b[{};{left}Hpassword  {}", top + 1, "*".repeat(self.pass.len().min(32)));
+        s += &format!("\x1b[{};{left}Hpassword  {}", top + 1, "*".repeat(self.pass_chars()));
         s += &format!("\x1b[{};{left}H session  < {session} >", top + 2);
         self.message_at = (top + 4, left + 10);
         // the cursor goes where typing goes
         let typed = match self.field {
             Field::Login => self.user.chars().count(),
-            Field::Password => self.pass.len().min(32),
+            Field::Password => self.pass_chars(),
             Field::Session => 0,
         };
         s += &format!("\x1b[{};{}H", top + self.field.row(), left + 10 + typed as u16);
         let mut out = std::io::stdout();
         let _ = out.write_all(s.as_bytes());
         let _ = out.flush();
+    }
+
+    /// Characters typed in the password, not bytes.
+    fn pass_chars(&self) -> usize {
+        self.pass.iter().filter(|&&b| b & 0xc0 != 0x80).count().min(32)
     }
 
     fn go_to(&mut self, f: Field) {
@@ -113,10 +118,15 @@ impl Screen {
                     self.user.pop();
                 }
                 Field::Password => {
-                    if let Some(b) = self.pass.last_mut() {
+                    // a whole UTF-8 character
+                    while let Some(b) = self.pass.last_mut() {
+                        let lead = *b & 0xc0 != 0x80;
                         *b = 0;
+                        self.pass.pop();
+                        if lead {
+                            break;
+                        }
                     }
-                    self.pass.pop();
                 }
                 Field::Session => {}
             },
