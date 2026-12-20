@@ -65,7 +65,7 @@ pub fn tty_name(fd: libc::c_int) -> Option<String> {
     Some(name.strip_prefix("/dev/").unwrap_or(&name).to_string())
 }
 
-/// The virtual console number of a terminal name: tty2 → 2; ttyS0, pts/1 → None.
+/// The virtual console number of a terminal name: tty2 is 2; ttyS0, pts/1 → None.
 pub fn vt_number(tty: &str) -> Option<u32> {
     let n = tty.strip_prefix("tty")?;
     (!n.is_empty() && n.bytes().all(|b| b.is_ascii_digit())).then(|| n.parse().ok()).flatten()
