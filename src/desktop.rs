@@ -41,7 +41,7 @@ pub struct Session {
 pub fn parse(text: impl BufRead) -> Option<(String, String)> {
     let (mut name, mut exec) = (None, None);
     for line in text.lines().take(MAX_LINES) {
-        let line = line.ok()?;
+        let Ok(line) = line else { continue };  // a line in another encoding is not ours
         let line = line.trim_end_matches('\r');
         if line == "Hidden=true" || line == "NoDisplay=true" {
             return None;
@@ -132,6 +132,12 @@ mod tests {
         assert_eq!(parse("Name=a\nNoDisplay=true\nExec=b\n".as_bytes()), None);
         assert_eq!(parse("Name=a\n".as_bytes()), None);
         assert_eq!(parse("Name=a\nExec=\n".as_bytes()), None);
+    }
+
+    #[test]
+    fn bad_utf8_line_is_skipped() {
+        let t = b"Name=a\nName[de]=\xe4\nExec=b\n";
+        assert_eq!(parse(&t[..]), Some(("a".into(), "b".into())));
     }
 
     #[test]
