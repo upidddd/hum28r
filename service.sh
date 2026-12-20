@@ -25,6 +25,8 @@ case $tty in
 ''|*[!a-zA-Z0-9]*) die "bad terminal name: $tty" ;;
 esac
 [ -c "/dev/$tty" ] || die "no such terminal: /dev/$tty"
+[ "$action" = remove ] || [ -x "$bin/hum28r-tty" ] ||
+	die "$bin/hum28r-tty not found: run make install first"
 
 # Which init is pid 1?
 init=$(cat /proc/1/comm)
