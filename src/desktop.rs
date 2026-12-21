@@ -104,6 +104,7 @@ pub fn load(home: Option<&Path>) -> Vec<Session> {
     }
     list.sort_by_key(|s| s.name.to_lowercase());
     if !config::SHELL_SESSION.is_empty() {
+        list.truncate(MAX_SESSIONS - 1); // room for the shell session
         add(&mut list, Session { id: config::SHELL_SESSION.into(), name: config::SHELL_SESSION.into(), exec: String::new(), kind: Kind::Tty });
     }
     list
