@@ -163,6 +163,6 @@ s6/*)
 	printf '\n#!/bin/execlineb -P\n%s\n\n' "$cmd"
 	;;
 *)
-	die "unknown init: $init"
+	die "unknown init: $init (hum28r knows runit, openrc, sysvinit, dinit and s6, not systemd)"
 	;;
 esac
