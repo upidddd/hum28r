@@ -38,3 +38,5 @@ good to know
     an expired password has to be changed with login(1)
     a user's session list is read before the password is checked
     PAM uses /etc/pam.d/hum28r if it exists, else the login rules
+
+    a session that does not start leaves its output in ~/.cache/hum28r.log
