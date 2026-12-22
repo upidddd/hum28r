@@ -109,8 +109,13 @@ impl Screen {
         match key {
             Key::Up | Key::BackTab => self.go_to(self.field.prev()),
             Key::Down | Key::Tab => self.go_to(self.field.next()),
-            Key::Right if !self.sessions.is_empty() => self.current = (self.current + 1) % self.sessions.len(),
-            Key::Left if !self.sessions.is_empty() => self.current = (self.current + self.sessions.len() - 1) % self.sessions.len(),
+            Key::Right | Key::Left => {
+                self.load_sessions(); // else leaving the login line resets the choice
+                let n = self.sessions.len();
+                if n > 0 {
+                    self.current = (self.current + if key == Key::Right { 1 } else { n - 1 }) % n;
+                }
+            }
             Key::Enter if self.field == Field::Login => self.go_to(Field::Password),
             Key::Enter => self.log_in(next),
             Key::Backspace => match self.field {
