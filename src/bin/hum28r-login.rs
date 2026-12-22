@@ -168,6 +168,7 @@ fn main() {
     };
     if pid < 0 {
         pam.close();
+        let _ = sys::chown_fd(0, 0, None, 0o600);
         die_sys(PROG, EXIT_SYSTEM, "fork");
     }
     let mut status = 0;
