@@ -133,8 +133,10 @@ openrc/remove)
 
 sysvinit/install)
 	inittab_off
+	id=h${tty#tty}
+	case $id in ?????*) id=${id#"${id%????}"} ;; esac       # at most 4 characters
 	grep -q "hum28r-tty $tty " /etc/inittab ||
-		echo "h${tty#tty}:2345:respawn:$cmd" >>/etc/inittab
+		echo "$id:2345:respawn:$cmd" >>/etc/inittab
 	inittab_reload
 	echo "edited /etc/inittab (backup: /etc/inittab.hum28r.bak)"
 	;;
