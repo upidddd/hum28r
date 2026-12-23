@@ -29,6 +29,7 @@ install
     sudo make install
     sudo make service TTY=tty2
 
+Works with runit, OpenRC, sysvinit, dinit and s6. Not with systemd.
 More in INSTALL. Settings are in src/config.rs.
 
 
