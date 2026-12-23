@@ -57,6 +57,11 @@ fn main() {
     let (id, kind, exec) = (var(ENV_SESSION), var(ENV_TYPE), var(ENV_EXEC));
     let home = PathBuf::from(std::env::var_os("HOME").unwrap_or_else(|| "/".into()));
 
+    if std::env::var_os("HUM28_DRY").is_some() {
+        println!("would start {kind} session {id}: {exec}");
+        return;
+    }
+
     // remember it, so the login screen picks it next time
     let last = home.join(config::LAST_SESSION);
     if let Some(dir) = last.parent() {
@@ -64,10 +69,6 @@ fn main() {
     }
     let _ = std::fs::write(&last, format!("{id}\n"));
 
-    if std::env::var_os("HUM28_DRY").is_some() {
-        println!("would start {kind} session {id}: {exec}");
-        return;
-    }
     match kind.as_str() {
         "tty" => {
             // a login shell: argv[0] starts with "-"
