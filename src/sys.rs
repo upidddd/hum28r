@@ -65,7 +65,7 @@ pub fn tty_name(fd: libc::c_int) -> Option<String> {
     Some(name.strip_prefix("/dev/").unwrap_or(&name).to_string())
 }
 
-/// The virtual console number of a terminal name: tty2 is 2; ttyS0, pts/1 → None.
+/// The virtual console number of a terminal name: tty2 is 2; ttyS0 and pts/1 are None.
 pub fn vt_number(tty: &str) -> Option<u32> {
     let n = tty.strip_prefix("tty")?;
     (!n.is_empty() && n.bytes().all(|b| b.is_ascii_digit())).then(|| n.parse().ok()).flatten()
@@ -85,7 +85,7 @@ pub fn set_termios(fd: libc::c_int, t: &libc::termios) -> io::Result<()> {
     check(unsafe { libc::tcsetattr(fd, libc::TCSAFLUSH, t) }).map(|_| ())
 }
 
-/// Rows and columns of the terminal on stdout (24×80 when it won't say).
+/// Rows and columns of the terminal on stdout (24 by 80 when it won't say).
 pub fn window_size() -> (u16, u16) {
     let mut ws: libc::winsize = unsafe { std::mem::zeroed() };
     unsafe { libc::ioctl(1, libc::TIOCGWINSZ, &mut ws) };
