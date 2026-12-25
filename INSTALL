@@ -14,7 +14,8 @@ build and install
     sudo make install
 
 Installs hum28r-tty, hum28r, hum28r-login and hum28r-session into
-/usr/local/bin. Set PREFIX to change that. make test runs the tests.
+/usr/local/bin. Set PREFIX to change that, and give the same PREFIX
+to make service and make unservice. make test runs the tests.
 
 
 put it on a terminal
