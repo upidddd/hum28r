@@ -25,6 +25,9 @@ libc; PAM is called directly.
 
 install
 
+    Needs stable Rust, make and the PAM headers (libpam0g-dev on Debian
+    and Devuan).
+
     make
     sudo make install
     sudo make service TTY=tty2
