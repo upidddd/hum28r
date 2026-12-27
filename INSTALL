@@ -38,6 +38,8 @@ good to know
     no utmp or wtmp records
     an expired password has to be changed with login(1)
     a user's session list is read before the password is checked
+    a wayland session needs XDG_RUNTIME_DIR, which elogind or
+    pam_rundir sets through PAM; without one the compositor will not start
     PAM uses /etc/pam.d/hum28r if it exists, else the login rules
 
     a session that does not start leaves its output in ~/.cache/hum28r.log
