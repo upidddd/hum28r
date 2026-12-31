@@ -62,6 +62,10 @@ fn main() {
         return;
     }
 
+    if !matches!(kind.as_str(), "tty" | "x11" | "wayland") {
+        die(PROG, EXIT_USAGE, format!("unknown session type: {kind:?}"));
+    }
+
     // remember it, so the login screen picks it next time
     let last = home.join(config::LAST_SESSION);
     if let Some(dir) = last.parent() {
@@ -97,6 +101,6 @@ fn main() {
             c.args(["-c", &format!("exec {exec}")]);
             run(c);
         }
-        other => die(PROG, EXIT_USAGE, format!("unknown session type: {other:?}")),
+        _ => unreachable!(),
     }
 }
