@@ -86,6 +86,9 @@ impl Screen {
         s += &format!("\x1b[{};{left}Hpassword  {}", top + 1, "*".repeat(chars(&self.pass).min(32)));
         s += &format!("\x1b[{};{left}H session  < {session} >", top + 2);
         self.message_at = (top + 4, left + 10);
+        if self.sessions.is_empty() {
+            s += &format!("\x1b[{};{}Hno sessions, see config.rs", top + 4, left + 10);
+        }
         // the cursor goes where typing goes
         let typed = match self.field {
             Field::Login => self.user.chars().count(),
